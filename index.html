@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>RIFT FIGHTERS: MULTIVERSE ARENA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+:root {
+    --neon-blue: #00d2ff;
+    --neon-red: #ff3366;
+    --neon-gold: #ffcc00;
+    --neon-green: #00ff88;
+    --neon-orange: #ff6600;
+}
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+body, html {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    background: #040712;
+    color: #fff;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+    position: fixed;
+}
+
+#game-wrap {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #050814;
+}
+#game-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+}
+
+/* ===== 1. หน้าหลัก (Title Screen) + แบ็คกราวน์เคลื่อนไหว ===== */
+#title-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #050814;
+    overflow: hidden;
+    transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+#title-screen.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.title-bg {
+    position: absolute;
+    inset: -12%;
+    background: url('bg_scifi.png') center / cover no-repeat;
+    animation: slowTitleMotion 20s ease-in-out infinite alternate;
+    filter: brightness(0.62) contrast(1.12);
+}
+@keyframes slowTitleMotion {
+    0%   { transform: scale(1.05) translate(-2%, -1.5%); }
+    50%  { transform: scale(1.14) translate(2%, 1%); }
+    100% { transform: scale(1.08) translate(-1%, 2%); }
+}
+
+.title-scanlines {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.title-vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(5,8,20,0.08) 25%, rgba(3,4,10,0.9) 100%);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.title-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+.t-spark {
+    position: absolute;
+    bottom: -10px;
+    width: 4px;
+    height: 4px;
+    background: #00d2ff;
+    box-shadow: 0 0 6px #00d2ff;
+    animation: driftSpark linear infinite;
+}
+.t-spark.pink {
+    background: #ff3366;
+    box-shadow: 0 0 6px #ff3366;
+}
+@keyframes driftSpark {
+    0%   { transform: translateY(0) translateX(0); opacity: 0; }
+    15%  { opacity: 0.9; }
+    85%  { opacity: 0.9; }
+    100% { transform: translateY(-110vh) translateX(var(--drift-x, 30px)); opacity: 0; }
+}
+
+.title-content {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+    animation: floatLogo 3s ease-in-out infinite alternate;
+}
+@keyframes floatLogo {
+    0%   { transform: translateY(0); }
+    100% { transform: translateY(-8px); }
+}
+
+.game-logo-container {
+    text-align: center;
+}
+.logo-main {
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: clamp(24px, 6.2vw, 52px);
+    letter-spacing: 3px;
+    color: #ffffff;
+    margin: 0;
+    text-shadow:
+        -3px 0 0 #00d2ff,
+         3px 0 0 #ff3366,
+         0 6px 0 #000,
+         0 0 24px rgba(0, 210, 255, 0.55);
+}
+.logo-sub-banner {
+    display: inline-block;
+    background: #0f172a;
+    border: 3px solid #facc15;
+    outline: 2px solid #000;
+    padding: 6px 16px;
+    margin-top: 12px;
+    box-shadow: 0 4px 0 #000;
+}
+.logo-sub {
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: clamp(9px, 2vw, 13px);
+    letter-spacing: 2px;
+    color: #facc15;
+}
+
+.title-play-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 40px;
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: 18px;
+    color: #ffffff;
+    background: #0284c7;
+    border-style: solid;
+    border-width: 4px;
+    border-top-color: #7dd3fc;
+    border-left-color: #38bdf8;
+    border-bottom-color: #0c4a6e;
+    border-right-color: #075985;
+    outline: 3px solid #000;
+    box-shadow: 0 6px 0 #000, 0 0 22px rgba(0, 210, 255, 0.5);
+    cursor: pointer;
+    image-rendering: pixelated;
+    animation: buttonPulse 1.6s ease-in-out infinite alternate;
+}
+.title-play-btn:active {
+    transform: translateY(4px);
+    border-top-color: #0c4a6e;
+    border-left-color: #075985;
+    border-bottom-color: #7dd3fc;
+    border-right-color: #38bdf8;
+    box-shadow: 0 2px 0 #000;
+}
+.play-icon {
+    color: #facc15;
+}
+@keyframes buttonPulse {
+    0%   { transform: scale(1); }
+    100% { transform: scale(1.04); }
+}
+
+.press-start {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(255, 255, 255, 0.72);
+    animation: blinkText 1.1s steps(2, start) infinite;
+}
+@keyframes blinkText {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.2; }
+}
+
+/* ===== 2. หน้าเลือกตัวละคร & เลือกด่าน ===== */
+#menu-screen {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.92), rgba(4, 7, 18, 0.98));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+}
+#menu-screen.hide { display: none; }
+
+.menu-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 560px;
+}
+.menu-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+}
+.menu-step.hide { display: none; }
+
+.menu-step-title {
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: clamp(16px, 4vw, 24px);
+    color: var(--neon-gold);
+    text-shadow: 3px 3px 0 #000;
+}
+.menu-label {
+    font-size: 12px;
+    color: #cbd5e1;
+    letter-spacing: 1px;
+}
+.menu-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.select-card {
+    background: #1e293b;
+    border-style: solid;
+    border-width: 3px;
+    border-top-color: rgba(255,255,255,0.4);
+    border-left-color: rgba(255,255,255,0.3);
+    border-bottom-color: rgba(0,0,0,0.65);
+    border-right-color: rgba(0,0,0,0.55);
+    outline: 2px solid #000;
+    padding: 14px 22px;
+    min-width: 170px;
+    color: #fff;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #000;
+    text-align: center;
+}
+.card-name {
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+.card-desc {
+    font-size: 11px;
+    color: #cbd5e1;
+}
+.select-card.active {
+    background: rgba(0, 210, 255, 0.2);
+    border-top-color: #7dd3fc;
+    border-left-color: #38bdf8;
+    box-shadow: 0 0 16px rgba(0, 210, 255, 0.55), 0 4px 0 #000;
+    transform: translateY(-2px);
+}
+.select-card.saber.active {
+    background: rgba(255, 51, 102, 0.2);
+    border-top-color: #fda4af;
+    border-left-color: #fb7185;
+    box-shadow: 0 0 16px rgba(255, 51, 102, 0.55), 0 4px 0 #000;
+}
+
+.menu-nav-row {
+    display: flex;
+    gap: 14px;
+    margin-top: 10px;
+}
+.menu-next-btn, .menu-fight-btn, .menu-back-btn {
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: 11px;
+    padding: 12px 20px;
+    border-style: solid;
+    border-width: 3px;
+    border-top-color: rgba(255,255,255,0.45);
+    border-left-color: rgba(255,255,255,0.35);
+    border-bottom-color: rgba(0,0,0,0.65);
+    border-right-color: rgba(0,0,0,0.55);
+    outline: 2px solid #000;
+    box-shadow: 0 4px 0 #000;
+    color: #fff;
+    cursor: pointer;
+}
+.menu-back-btn { background: #334155; }
+.menu-next-btn { background: #0284c7; }
+.menu-fight-btn { background: #dc2626; color: #fff; }
+.menu-next-btn:active, .menu-fight-btn:active, .menu-back-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #000;
+}
+
+/* แจ้งเตือนตะแคงมือถือแนวนอน */
+#rotate-hint {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(5, 8, 20, 0.92);
+    border: 3px solid var(--neon-blue);
+    box-shadow: 0 0 0 3px #000, 0 0 20px var(--neon-blue);
+    padding: 16px 22px;
+    text-align: center;
+    z-index: 350;
+    display: none;
+    font-size: 13px;
+    line-height: 1.5;
+}
+@media (orientation: portrait) {
+    #rotate-hint { display: block; }
+}
+
+/* คัตซีนอัลติเมท */
+#ult-cutin {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 88;
+    overflow: hidden;
+    pointer-events: none;
+}
+#ult-cutin.show { display: flex; }
+.cutin-strip {
+    position: relative;
+    width: 130%;
+    height: 135px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    transform: rotate(-5deg);
+    border-top: 5px solid #fff;
+    border-bottom: 5px solid #fff;
+    box-shadow: 0 0 40px rgba(0,0,0,0.9);
+    animation: cutinSlide 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    overflow: hidden;
+}
+.cutin-strip.guardian {
+    background: repeating-linear-gradient(-45deg, #ff6600, #ff6600 18px, #ff9900 18px, #ff9900 36px);
+    box-shadow: 0 0 45px #ff6600;
+}
+.cutin-strip.saber {
+    background: repeating-linear-gradient(-45deg, #090308, #090308 18px, #4c0519 18px, #4c0519 36px);
+    box-shadow: 0 0 45px #ff1e56;
+}
+@keyframes cutinSlide {
+    0% { transform: rotate(-5deg) translateX(-110%); opacity: 0; }
+    18% { transform: rotate(-5deg) translateX(0%); opacity: 1; }
+    78% { transform: rotate(-5deg) translateX(0%); opacity: 1; }
+    100% { transform: rotate(-5deg) translateX(110%); opacity: 0; }
+}
+#cutin-portrait {
+    width: 112px; height: 112px;
+    image-rendering: pixelated;
+    filter: drop-shadow(4px 4px 0 #000);
+}
+.cutin-text { display: flex; flex-direction: column; align-items: flex-start; }
+#cutin-name {
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: 12px; color: #fff; text-shadow: 2px 2px 0 #000; margin-bottom: 8px;
+}
+#cutin-move {
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: 24px; color: #ffee55; text-shadow: 4px 4px 0 #000, 0 0 18px #ff6600;
+}
+
+/* K.O. */
+#ko-overlay {
+    position: fixed;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 95;
+    pointer-events: none;
+}
+#ko-overlay.show { display: flex; pointer-events: auto; }
+.ko-flash {
+    position: absolute; inset: 0;
+    background: #fff; opacity: 0; pointer-events: none;
+}
+#ko-overlay.show .ko-flash { animation: koFlashAnim 0.45s ease-out forwards; }
+@keyframes koFlashAnim { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+#ko-title {
+    position: relative;
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: clamp(46px, 11vw, 88px);
+    font-weight: 900; letter-spacing: 6px;
+    color: #ffe600; -webkit-text-stroke: 3px #000;
+    text-shadow: 0 6px 0 #cc0022, 0 12px 0 #000, 0 0 32px rgba(255, 51, 102, 0.95);
+    line-height: 1; opacity: 0;
+}
+#ko-overlay.show #ko-title { animation: tekkenKO 0.45s cubic-bezier(0.15, 0.85, 0.35, 1.35) forwards; }
+@keyframes tekkenKO {
+    0% { transform: scale(3.5) skewX(-12deg); opacity: 0; }
+    55% { transform: scale(0.92) skewX(-6deg); opacity: 1; }
+    100% { transform: scale(1) skewX(-6deg); opacity: 1; }
+}
+#ko-sub {
+    position: relative; margin-top: 14px;
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: 13px; letter-spacing: 2px;
+    color: #00d2ff; text-shadow: 3px 3px 0 #000; opacity: 0;
+}
+#ko-overlay.show #ko-sub { animation: fadeUp 0.4s 0.4s ease-out forwards; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.ko-btn-row { display: flex; gap: 12px; margin-top: 22px; opacity: 0; }
+#ko-overlay.show .ko-btn-row { animation: fadeUp 0.4s 0.6s ease-out forwards; }
+.ko-btn {
+    position: relative;
+    background: rgba(5, 8, 20, 0.85); color: var(--neon-gold);
+    border: 3px solid var(--neon-gold);
+    box-shadow: 4px 4px 0 #000, 0 0 14px rgba(255, 204, 0, 0.55);
+    font-family: 'Press Start 2P', 'Courier New', monospace;
+    font-size: 11px; padding: 10px 22px; cursor: pointer;
+}
+.ko-btn.menu { color: #e2e8f0; border-color: #94a3b8; box-shadow: 4px 4px 0 #000; }
+.ko-btn:active { transform: translate(2px, 2px); }
+
+/* Top HUD */
+#top-hud {
+    position: absolute;
+    top: env(safe-area-inset-top, 6px);
+    left: 0; right: 0;
+    padding: 6px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 20;
+    pointer-events: none;
+}
+.hp-card {
+    width: 35%;
+    background: rgba(5, 8, 20, 0.68);
+    border: 2px solid rgba(255,255,255,0.28);
+    box-shadow: 3px 3px 0 #000;
+    padding: 4px 7px;
+}
+.hp-label {
+    display: flex; justify-content: space-between;
+    font-size: 10px; font-weight: 900; text-shadow: 1px 1px 0 #000; margin-bottom: 2px;
+}
+.bar-bg { width: 100%; height: 10px; background: #0f172a; border: 2px solid #fff; }
+.bar-fill { height: 100%; width: 100%; transition: width 0.08s linear; }
+#p-hp-fill { background: linear-gradient(90deg, #00ff88, #00d2ff); }
+#e-hp-fill { background: linear-gradient(90deg, #ff3366, #ff7700); }
+
+.sta-bg { width: 100%; height: 6px; background: #0b1222; border: 1px solid #94a3b8; margin-top: 3px; }
+.sta-fill { height: 100%; width: 100%; transition: width 0.05s linear; }
+#p-sta-fill { background: linear-gradient(90deg, #22c55e, #a3e635); }
+#e-sta-fill { background: linear-gradient(90deg, #f59e0b, #fb7185); }
+
+.meta-row { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; }
+.stacks { display: flex; gap: 4px; align-items: center; }
+.dot { width: 12px; height: 6px; background: #1e293b; border: 1px solid #64748b; }
+.dot.on { background: var(--neon-gold); border-color: #fff; box-shadow: 0 0 8px var(--neon-gold); }
+.sta-txt { font-size: 8px; color: #a3e635; font-weight: bold; }
+
+.center-menu { display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: auto; }
+.mini-btns { display: flex; gap: 5px; }
+.px-mini {
+    background: rgba(15, 23, 42, 0.8);
+    border: 2px solid #475569; box-shadow: 2px 2px 0 #000;
+    color: #e2e8f0; font-family: inherit; font-size: 9px; font-weight: 900;
+    padding: 3px 7px; cursor: pointer;
+}
+.px-mini.active { background: var(--neon-blue); color: #000; border-color: #fff; }
+#status-toast {
+    font-size: 10px; font-weight: bold; color: var(--neon-gold);
+    text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+    background: rgba(0,0,0,0.45); padding: 2px 8px; white-space: nowrap;
+}
+
+/* ===== ปุ่มจอยในเกม (กรอบพิกเซล 3D สไตล์ Minecraft) ===== */
+.overlay-left {
+    position: absolute;
+    left: max(14px, env(safe-area-inset-left, 14px));
+    bottom: max(14px, env(safe-area-inset-bottom, 14px));
+    z-index: 30;
+    display: flex;
+    gap: 12px;
+}
+.px-btn {
+    position: relative;
+    background: rgba(15, 23, 42, 0.36);
+    color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: inherit; font-weight: 900;
+    opacity: 0.62;
+    border-radius: 0;
+    border-style: solid;
+    border-width: 3px;
+    border-top-color: rgba(255, 255, 255, 0.55);
+    border-left-color: rgba(255, 255, 255, 0.45);
+    border-bottom-color: rgba(0, 0, 0, 0.65);
+    border-right-color: rgba(0, 0, 0, 0.55);
+    outline: 2px solid #000000;
+    box-shadow:
+        inset 2px 2px 0 rgba(255, 255, 255, 0.25),
+        inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+        0 4px 0 #000000;
+    image-rendering: pixelated;
+    overflow: visible;
+    transition: opacity 0.08s ease;
+}
+.px-btn:active, .px-btn.pressed {
+    opacity: 1 !important;
+    transform: translateY(3px);
+    border-top-color: rgba(0, 0, 0, 0.65);
+    border-left-color: rgba(0, 0, 0, 0.55);
+    border-bottom-color: rgba(255, 255, 255, 0.45);
+    border-right-color: rgba(255, 255, 255, 0.55);
+    box-shadow:
+        inset 2px 2px 0 rgba(0, 0, 0, 0.55),
+        inset -2px -2px 0 rgba(255, 255, 255, 0.15),
+        0 1px 0 #000000;
+}
+
+.dpad-btn {
+    width: 68px;
+    height: 68px;
+    font-size: 22px;
+    background: rgba(51, 65, 85, 0.45);
+}
+
+
+.dpad-btn {
+    width: 68px;
+    height: 68px;
+    font-size: 22px;
+    background: #334155;
+}
+.dpad-btn span { font-size: 9px; color: #e2e8f0; margin-top: 2px; text-shadow: 1px 1px 0 #000; }
+
+.overlay-right {
+    position: absolute;
+    right: max(14px, env(safe-area-inset-right, 14px));
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    width: 220px;
+    height: 158px;
+    z-index: 30;
+}
+.sk-btn { position: absolute; padding: 0; }
+.sk-icon-img {
+    position: absolute;
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    background-image: url('icons.png');
+    background-repeat: no-repeat;
+    background-size: 470% auto;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+.sk-label {
+    position: absolute;
+    bottom: -13px;
+    left: 50%; transform: translateX(-50%);
+    font-size: 7px; font-weight: 900;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+    text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+    pointer-events: none;
+}
+.cost-tag {
+    position: absolute; top: -7px; right: -5px;
+    background: rgba(15, 23, 42, 0.92); border: 1px solid #a3e635;
+    color: #a3e635; font-size: 6.5px; font-weight: 900; padding: 1px 3px;
+    pointer-events: none; z-index: 2;
+}
+.ammo-badge {
+    position: absolute; top: -7px; left: -5px;
+    background: #ff6600; border: 1px solid #fff;
+    color: #fff; font-size: 7px; font-weight: 900; padding: 1px 4px;
+    display: none; pointer-events: none; z-index: 2;
+}
+.cd-badge {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: none; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 900; color: #fff;
+    pointer-events: none; z-index: 3;
+}
+
+/* ตำแหน่งปุ่ม & ไอคอน GUARDIAN */
+#btn-atk { width: 62px; height: 62px; right: 0; bottom: 0; }
+#btn-atk .sk-icon-img { background-position: 6.5% 27%; }
+
+#btn-jump { width: 44px; height: 44px; right: 9px; bottom: 76px; color: var(--neon-green); font-size: 14px; }
+
+#btn-s1 { width: 46px; height: 46px; right: 70px; bottom: 74px; }
+#btn-s1 .sk-icon-img { background-position: 50% 27%; }
+
+#btn-s2 { width: 46px; height: 46px; right: 125px; bottom: 56px; }
+#btn-s2 .sk-icon-img { background-position: 93.5% 27%; }
+
+#btn-guard { width: 44px; height: 44px; right: 132px; bottom: 6px; }
+#btn-guard .sk-icon-img { background-position: 32.5% 47.5%; }
+
+#btn-ult { width: 48px; height: 48px; right: 72px; bottom: 8px; }
+#btn-ult .sk-icon-img { background-position: 67.5% 47.5%; }
+#btn-ult.ready { box-shadow: 0 0 18px var(--neon-gold), 0 4px 0 #000; animation: ultPulse 0.6s infinite alternate; }
+
+@keyframes ultPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* ไอคอนสกิลเมื่อเล่น SABER */
+body.char-saber #btn-atk .sk-icon-img   { background-position: 6.5% 74%; }
+body.char-saber #btn-s1 .sk-icon-img    { background-position: 93.5% 74%; }
+body.char-saber #btn-s2 .sk-icon-img    { background-position: 50% 74%; }
+body.char-saber #btn-guard .sk-icon-img { background-position: 32.5% 94.5%; }
+body.char-saber #btn-ult .sk-icon-img   { background-position: 67.5% 94.5%; }
+
+/* ===== SCI-FI HEXAGON HUD CONTROLS ===== */
+.hex-hud-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    padding: 12px 18px max(12px, env(safe-area-inset-bottom, 12px));
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 40;
+    background: linear-gradient(to top, rgba(2, 8, 23, 0.78), transparent);
+}
+.hex-hud-bar button { pointer-events: auto; }
+
+/* กลุ่ม D-Pad ทรงเพชรฝั่งซ้าย */
+.dpad-cluster {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+}
+.back-hex-btn {
+    background: rgba(8, 22, 48, 0.85);
+    border: 2px solid #00a8ff;
+    color: #e0f2fe;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    padding: 8px 18px;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    box-shadow: 0 0 12px rgba(0, 168, 255, 0.4);
+    cursor: pointer;
+}
+.back-hex-btn:active { background: #0284c7; }
+
+.hex-dpad {
+    position: relative;
+    width: 126px;
+    height: 112px;
+}
+.hex-arrow {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(6, 20, 48, 0.78);
+    border: none;
+    color: #e0f2fe;
+    font-size: 16px;
+    cursor: pointer;
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    filter: drop-shadow(0 0 6px #00c8ff);
+    transition: transform 0.06s, background 0.06s;
+}
+.hex-arrow::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: linear-gradient(145deg, rgba(0, 180, 255, 0.25), rgba(2, 12, 34, 0.92));
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    z-index: -1;
+}
+.hex-arrow:active, .hex-arrow.pressed {
+    transform: scale(0.92);
+    background: rgba(0, 210, 255, 0.7);
+    color: #000;
+}
+.hex-arrow.up    { top: 0; left: 41px; }
+.hex-arrow.down  { bottom: 0; left: 41px; }
+.hex-arrow.left  { top: 34px; left: 0; }
+.hex-arrow.right { top: 34px; right: 0; }
+
+/* แถวสกิลหกเหลี่ยมตรงกลาง */
+.hex-skills-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+.hex-btn-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.hex-btn {
+    position: relative;
+    width: 64px;
+    height: 58px;
+    background: linear-gradient(180deg, #38bdf8, #0077ff);
+    border: none;
+    padding: 3px;
+    cursor: pointer;
+    clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+    filter: drop-shadow(0 0 8px rgba(0, 210, 255, 0.65));
+    transition: transform 0.06s, filter 0.08s;
+}
+.hex-btn-inner {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 35%, rgba(14, 70, 150, 0.92), rgba(4, 14, 38, 0.96));
+    clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #e0f2fe;
+}
+.hex-btn-inner svg {
+    width: 28px;
+    height: 28px;
+    fill: #ffffff;
+    filter: drop-shadow(0 0 6px #00d2ff);
+}
+.hex-btn:active, .hex-btn.pressed {
+    transform: scale(0.92);
+    filter: drop-shadow(0 0 14px #7dd3fc);
+}
+
+/* เลขมุมขวาบน (1, 2, 3, 4) */
+.hex-num {
+    position: absolute;
+    top: -4px;
+    right: -2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #05132c;
+    border: 2px solid #38bdf8;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 6px #00d2ff;
+    z-index: 5;
+    pointer-events: none;
+}
+
+.hex-sub-label {
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    color: #bae6fd;
+    text-shadow: 0 1px 4px #000;
+    white-space: nowrap;
+}
+
+/* ปุ่ม GUARD & END TURN ขนาดรอง */
+.hex-btn.sm {
+    width: 56px;
+    height: 52px;
+}
+.hex-btn.sm .hex-btn-inner svg {
+    width: 20px;
+    height: 20px;
+}
+.hex-btn.sm .mini-txt {
+    font-size: 7px;
+    font-weight: 900;
+    margin-top: 2px;
+    color: #e0f2fe;
+    letter-spacing: 0.4px;
+}
+
+/* ปุ่ม ATTACK หกเหลี่ยมใหญ่สุดฝั่งขวา */
+.hex-btn.atk-big {
+    width: 96px;
+    height: 86px;
+    background: linear-gradient(180deg, #7dd3fc, #0066ff);
+    filter: drop-shadow(0 0 14px rgba(0, 210, 255, 0.9));
+}
+.hex-btn.atk-big .hex-btn-inner svg {
+    width: 34px;
+    height: 34px;
+}
+.hex-btn.atk-big .atk-txt {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-top: 2px;
+    color: #ffffff;
+    text-shadow: 0 0 8px #00d2ff;
+}
+
+/* เอฟเฟกต์ปุ่ม ULT ตอนชาร์จเต็ม */
+.hex-btn.ult-ready {
+    background: linear-gradient(180deg, #fde047, #f59e0b);
+    filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.95));
+    animation: hexUltPulse 0.6s infinite alternate;
+}
+@keyframes hexUltPulse {
+    from { transform: scale(1); }
+    to   { transform: scale(1.07); }
+}
+
+.hex-right-cluster {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+#menu-screen { overflow-y: auto; justify-content: flex-start; }
+#menu-screen .menu-box { margin: auto 0; }
+#menu-screen .menu-step { gap: 8px; }
+#menu-screen .select-card { padding: 9px 16px; }
+body.char-tyler #btn-atk .sk-icon-img { background-position: 6.5% 74%; }
+body.char-tyler #btn-ult .sk-icon-img { background-position: 67.5% 94.5%; }
+.cutin-strip.tyler { background: repeating-linear-gradient(-45deg, #451a03, #451a03 18px, #b45309 18px, #b45309 36px); }
+
+/* ===== หน้า Title & Character Select ใหม่ (อิงภาพต้นฉบับ 1672x941) ===== */
+#title-screen,#char-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;image-rendering:pixelated;}
+#title-screen{z-index:70;background:url(title_bg.jpg) center/cover,linear-gradient(#1b0b4a,#7b2a9c 70%,#180a38);}
+#char-screen{z-index:65;background:url(select_bg.jpg) center/cover,linear-gradient(#241052,#9a3fa8 70%,#180a38);}
+#title-screen.hide,#char-screen.hide{display:none!important;}
+.stage{position:relative;width:min(100vw,177.68vh);height:min(100vh,56.28vw);container-type:size;font-family:'Courier New',monospace;font-weight:900;color:#fff;}
+.stage>*,.stage button{position:absolute;box-sizing:border-box;margin:0;padding:0;}
+.stage img,.stage canvas{image-rendering:pixelated;pointer-events:none;}
+.stage img{width:100%;height:100%;object-fit:contain;}
+.stage button{background:none;border:0;color:#fff;font:inherit;cursor:pointer;touch-action:manipulation;}
+.imgbtn{transition:transform .1s,filter .1s;}
+.imgbtn:hover{transform:scale(1.04);filter:brightness(1.15);}
+.imgbtn:active{transform:scale(.95);filter:brightness(.9);}
+.tap{left:0;width:100%;top:82%;text-align:center;font-size:3.6cqh;letter-spacing:.2em;animation:blink 2.4s ease-in-out infinite;}
+@keyframes blink{50%{opacity:.15;}}
+.frame{left:2.09%;top:4.78%;width:28.41%;height:52.60%;}
+.frame.p2{left:69.56%;top:4.78%;width:28.41%;height:52.60%;}
+.frame>*{position:absolute;inset:0;}
+.fill{background:radial-gradient(#d83a62,#5a0c2a);clip-path:polygon(4.0% 3.3%,70.4% 7.3%,74.9% 12.4%,91.6% 13.9%,96.1% 81.2%,15.6% 86.2%);}
+.p2 .fill{background:radial-gradient(#3b6fe0,#0d1656);clip-path:polygon(9.7% 15.5%,26.9% 13.8%,31.8% 8.9%,95.1% 4.4%,85.9% 84.7%,4.8% 80.3%);}
+.frame .fill img{position:absolute;left:8%;top:14%;width:84%;height:76%;object-position:bottom;}
+.frame>img{object-fit:fill;}
+.frame .fname{top:83%;bottom:auto;height:11%;display:flex;align-items:center;justify-content:center;font-size:6cqh;transform:rotate(-4deg);}
+.frame.p2 .fname{transform:rotate(5deg);}
+.grid{left:35.77%;top:13.82%;width:28.47%;height:37.62%;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:2.5%;}
+.grid button{position:relative;border:.7cqh solid #a99ad8;border-radius:1.5cqh;background:#3b2a6e;overflow:hidden;min-height:0;}
+.grid button img{position:absolute;inset:0;object-position:bottom;}
+.grid button.p1sel{border-color:#ff2448;box-shadow:0 0 2.5cqh #ff2448;background:#7c1638;}
+.grid button.p2sel{border-color:#2f7bff;}
+.grid b{position:absolute;top:0;font-size:3.4cqh;background:#d4103c;padding:0 .8cqh;left:0;}
+.grid b.two{left:auto;right:0;background:#1746d0;}
+.grid button.locked img{filter:brightness(.6);}
+.grid small{position:absolute;bottom:0;left:0;right:0;font-size:2.6cqh;background:#000a;}
+.stage .arrow{left:30.20%;top:27.10%;width:3.59%;height:8.50%;font-size:9cqh;color:#ffc233;text-shadow:0 .5cqh #7a4300;}
+.stage .arrow.r{left:66.6%;}
+.vs{left:36.96%;top:51.01%;width:25.12%;height:29.22%;}
+.fighter{left:18.84%;top:65.89%;width:14.35%;height:25.50%;}
+.fighter.f2{left:66.3%;transform:scaleX(-1);}
+.mark{top:60%;left:22%;width:10%;text-align:center;font-size:4.5cqh;color:#ff3355;text-shadow:0 .4cqh #000;}
+.mark.two{left:68.5%;color:#3b8cff;}
+.stage .nbtn{left:1.50%;top:90.86%;width:14.95%;height:7.23%;font-size:5cqh;background:#2a0d3a;border:.7cqh solid #ff3b7a;box-shadow:0 0 2cqh #ff3b7a;}
+.stage .nbtn.next{left:83.9%;border-color:#3b8cff;box-shadow:0 0 2cqh #3b8cff;}
+.stage .nbtn:disabled{filter:grayscale(1) brightness(.7);}
+
+/* ===== พื้นหลังเต็มจอ + ลูกเล่น ===== */
+#title-screen,#char-screen{width:100vw;height:100vh;height:100dvh;background:#180a38;}
+.bg{position:absolute;inset:0;background:center/cover no-repeat;animation:drift 18s ease-in-out infinite alternate;}
+#title-screen .bg{background-image:url(title_bg.jpg);}
+#char-screen .bg{background-image:url(select_bg.jpg);}
+#menu-screen{background:url(select_bg.jpg) center/cover no-repeat;}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.09) translate(1.5%,-1%)}}
+.sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.sparks i{position:absolute;bottom:-8px;width:4px;height:4px;background:#ff7ad9;box-shadow:0 0 8px #ff7ad9;animation:rise linear infinite;}
+.sparks i:nth-child(odd){background:#6ee7ff;box-shadow:0 0 8px #6ee7ff;}
+@keyframes rise{to{transform:translate(30px,-105vh);opacity:0}}
+.stage{z-index:1;}
+#title-screen [alt="RIFT FIGHTERS"]{animation:float 3.5s ease-in-out infinite;}
+@keyframes float{50%{transform:translateY(-3%)}}
+.stage button[onclick^="startTitle"]{animation:glow 1.6s ease-in-out infinite;}
+@keyframes glow{50%{transform:scale(1.04)}}
+.vs img{animation:beat 1.2s ease-in-out infinite;}
+@keyframes beat{50%{transform:scale(1.07)}}
+.stage .arrow{animation:float 1.2s ease-in-out infinite;}
+.mark{animation:float 1s ease-in-out infinite;}
+.grid button{transition:transform .12s,box-shadow .12s;}
+.stage .grid button:active,.stage .arrow:active,.stage .nbtn:active{transform:scale(.9);filter:brightness(1.6);animation:none;}
+.stage button[onclick^="startTitle"]:active{transform:scale(.92);animation:none;}
+.grid .p1sel{animation:sel 1s ease-in-out infinite;}
+@keyframes sel{50%{box-shadow:0 0 5cqh #ff2448}}
+
+/* ===== จอเต็ม ตัวใหญ่ ฟอนต์พิกเซล ===== */
+*{font-family:'VT323',monospace!important;}
+.stage{width:100%;height:100%;}
+.stage,.stage *,.menu-step-title,.card-name,.menu-nav-row button,.ko-btn{font-family:'Press Start 2P','VT323',monospace!important;}
+#title-screen .stage>div:first-child{left:5%!important;width:90%!important;top:2%!important;height:60%!important;}
+.stage button[onclick^="startTitle"]{left:calc(50% - 45cqh)!important;width:90cqh!important;top:63%!important;height:26%!important;}
+.tap{top:91%;font-size:4cqh;text-shadow:0 .5cqh #000;}
+#char-screen .stage>div:first-child{left:10%!important;width:80%!important;top:1%!important;height:11%!important;}
+.stage .frame{left:2%;top:13%;width:min(62cqh,33cqw);height:75%;}
+.stage .frame.p2{left:auto;right:2%;}
+.frame .fill img{left:2%;top:6%;width:96%;height:80%;}
+.frame .fname{font-size:5cqh;}
+.stage .grid{left:calc(50% - 23cqh);width:46cqh;top:14%;height:45%;}
+.stage .grid b{font-size:2.8cqh;}
+.stage .grid small{font-size:2.2cqh;}
+.stage .arrow,.stage .arrow.r{top:66%;left:calc(50% - 28cqh);width:8cqh;height:12%;}
+.stage .arrow.r{left:calc(50% + 20cqh);}
+.stage .vs{left:calc(50% - 19cqh);width:38cqh;top:59%;height:29%;}
+.fighter,.mark{display:none;}
+.stage .nbtn{left:2%;top:88.5%;width:38cqh;height:10.5%;font-size:4.2cqh;}
+.stage .nbtn.next{left:auto;right:2%;}
+
+
+/* ===== หน้าต่อสู้ใช้รูปจริง (พิกัดอิงภาพต้นฉบับ 1672x941) ===== */
+:root{--u:min(1vh,.5628vw);}
+#hud2,#acts{position:fixed;inset:0;pointer-events:none;z-index:20;color:#fff;}
+#hud2>*,#acts>*{position:absolute;box-sizing:border-box;}
+#hud2 img,#acts img,#stick img{display:block;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;}
+#hud2 button,#acts button{pointer-events:auto;background:none;border:0;padding:0;margin:0;color:#fff;font-family:inherit;touch-action:none;cursor:pointer;}
+.plate{top:calc(var(--u)*2.98);width:calc(var(--u)*70.14);height:calc(var(--u)*20.40);}
+.plate.l{left:calc(var(--u)*2.98);} .plate.r{right:calc(var(--u)*2.98);}
+.plate>*{position:absolute;}
+.plate .art{inset:0;}
+.plate .face{object-fit:cover;object-position:50% 20%;}
+.plate .nm,.plate .sta-txt{display:flex;align-items:center;white-space:nowrap;font-size:calc(var(--u)*3.61);}
+.plate .sta-txt{font-size:calc(var(--u)*2.98);color:#35d4ff!important;}
+.plate.r .nm,.plate.r .sta-txt{justify-content:flex-end;}
+.plate.r .sta-txt{color:#ff5c85!important;}
+.plate .hpn{font-size:calc(var(--u)*2.34);top:18%;left:58%;color:#cfd3ea;} .plate.r .hpn{left:auto;right:58%;}
+.plate .bar{display:flex;clip-path:polygon(0 0,96% 0,100% 50%,96% 100%,0 100%);}
+.plate.r .bar{justify-content:flex-end;clip-path:polygon(4% 0,100% 0,100% 100%,4% 100%,0 50%);}
+.plate .bar>div{height:100%;margin:0;border-radius:0;}
+#p-hp-fill{background:linear-gradient(#5cffd0,#05e6b4)!important;} #p-sta-fill{background:linear-gradient(90deg,#22c55e,#8cf05a)!important;} #p-ult-fill{background:#17d4ff;}
+#e-hp-fill{background:linear-gradient(90deg,#ff2045,#ffb52e)!important;} #e-sta-fill{background:#ffad1f!important;} #e-ult-fill{background:#ff4272;}
+.plate .stacks{display:flex;align-items:center;justify-content:space-around;margin:0;gap:0;}
+.plate .stacks .dot{width:calc(var(--u)*2.02);height:calc(var(--u)*2.02);flex:none;margin:0;border-radius:0;border:2px solid #7d719c;background:none;transform:rotate(45deg);box-shadow:none;}
+.plate .stacks .dot.on{background:#1fa8ff;border-color:#bdefff;box-shadow:0 0 calc(var(--u)*1.28) #1fa8ff;}
+.plate.r .stacks .dot.on{background:#ff2a4d;border-color:#ffc2cc;box-shadow:0 0 calc(var(--u)*1.28) #ff2a4d;}
+#hud2 .top{top:calc(var(--u)*2.44);height:calc(var(--u)*4.78);width:calc(var(--u)*14.03);}
+#hud2 .menu{left:calc(50% + var(--u)*-20.83);} #hud2 .reset{left:calc(50% + var(--u)*6.80);}
+#hud2 .pause{left:calc(50% + var(--u)*-4.89);top:calc(var(--u)*1.49);width:calc(var(--u)*9.78);height:calc(var(--u)*8.50);}
+#hud2 .top:active{transform:scale(.9);filter:brightness(1.6);}
+#hud2 #status-toast{top:calc(var(--u)*11.16);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:calc(var(--u)*2.34);margin:0;}
+#stick{position:fixed;z-index:21;left:calc(var(--u)*4.46);bottom:calc(var(--u)*5.95);width:calc(var(--u)*29.33);height:calc(var(--u)*27.95);touch-action:none;}
+#stick #knob{position:absolute;left:32%;top:32%;width:36%;height:37.6%;}
+#acts .act{width:calc(var(--u)*11.69);height:calc(var(--u)*13.18);}
+#acts #btn-jump{right:calc(var(--u)*2.87);bottom:calc(var(--u)*27.52);width:calc(var(--u)*11.90);height:calc(var(--u)*11.69);}
+#acts #btn-s1{right:calc(var(--u)*16.68);bottom:calc(var(--u)*27.52);width:calc(var(--u)*11.90);height:calc(var(--u)*11.69);}
+#acts #btn-s2{right:calc(var(--u)*37.19);bottom:calc(var(--u)*6.27);}
+#acts.swap #btn-s2{right:calc(var(--u)*16.68);bottom:calc(var(--u)*27.52);width:calc(var(--u)*11.90);height:calc(var(--u)*11.69);}
+#acts.swap #btn-s1{right:calc(var(--u)*37.19);bottom:calc(var(--u)*6.27);}
+#acts #btn-ult{right:calc(var(--u)*20.83);bottom:calc(var(--u)*4.89);width:calc(var(--u)*14.45);height:calc(var(--u)*15.73);filter:grayscale(.7) brightness(.6);}
+#acts #btn-ult.ready{filter:drop-shadow(0 0 calc(var(--u)*1.49) #c04bff);animation:ultglow .7s infinite alternate;}
+@keyframes ultglow{to{filter:drop-shadow(0 0 calc(var(--u)*3.19) #e58bff) brightness(1.25);}}
+#acts #btn-atk{right:calc(var(--u)*2.87);bottom:calc(var(--u)*5.10);width:calc(var(--u)*15.94);height:calc(var(--u)*17.85);}
+#acts .act.tapped{transform:translateY(calc(var(--u)*0.74)) scale(.92);filter:brightness(1.6);}
+#acts .cost-tag{position:absolute;right:8%;top:8%;font-size:calc(var(--u)*2.34);background:#070a20e6;border:0;padding:0 3px;}
+#acts .cd-badge{position:absolute;inset:6%;width:auto;height:auto;display:none;align-items:center;justify-content:center;background:#000b;font-size:calc(var(--u)*3.61);border-radius:calc(var(--u)*1.06);}
+#wipe{position:fixed;inset:0;z-index:500;pointer-events:none;display:flex;flex-direction:column;}
+#wipe.busy{pointer-events:auto;}
+#wipe i{flex:1;background:#12062e;border-bottom:3px solid #b45cff;transform:translateX(-102%);transition:transform .28s steps(9);}
+#wipe i:nth-child(even){transform:translateX(102%);border-color:#35d4ff;}
+#wipe.in i{transform:none;}
+#pause-box{display:none;position:fixed;inset:0;z-index:40;background:#05031acc;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;}
+#pause-box.show{display:flex;}
+#pause-box button{font-family:inherit;font-size:24px;color:#fff;background:#0a2f9c;border:3px solid #7df9ff;padding:6px 26px;}
+#title-screen .stage>div:first-child{left:10%!important;width:80%!important;top:5%!important;height:54%!important;}
+.plate .sta-txt{font-size:calc(var(--u)*2.5);}
+.plate .hpn{top:21%;left:52%;}
+.plate.r .hpn{left:auto;right:52%;}
+
+/* ===== ปุ่มและหลอดเลือดใหญ่ขึ้น ===== */
+.plate{width:min(calc(var(--u)*83.95),calc(50vw - calc(var(--u)*22.85)));height:calc(min(calc(var(--u)*83.95),calc(50vw - var(--u)*22.85))*.291);top:calc(var(--u)*1.70);}
+.plate.l{left:calc(var(--u)*1.49);} .plate.r{right:calc(var(--u)*1.49);}
+#stick{left:calc(var(--u)*3.19);bottom:calc(var(--u)*4.25);width:calc(var(--u)*37.19);height:calc(var(--u)*35.49);}
+#acts #btn-atk{right:calc(var(--u)*2.34);bottom:calc(var(--u)*3.83);width:calc(var(--u)*20.72);height:calc(var(--u)*23.17);}
+#acts #btn-ult{right:calc(var(--u)*23.91);bottom:calc(var(--u)*3.40);width:calc(var(--u)*18.28);height:calc(var(--u)*19.87);}
+#acts.swap #btn-ult{right:calc(var(--u)*23.91);bottom:calc(var(--u)*3.40);width:calc(var(--u)*18.28);height:calc(var(--u)*19.87);}
+#acts #btn-jump{right:calc(var(--u)*2.55);bottom:calc(var(--u)*28.91);width:calc(var(--u)*15.52);height:calc(var(--u)*15.30);}
+#acts #btn-s1{right:calc(var(--u)*19.34);bottom:calc(var(--u)*28.91);width:calc(var(--u)*15.52);height:calc(var(--u)*15.30);}
+#acts #btn-s2{right:calc(var(--u)*43.04);bottom:calc(var(--u)*4.46);width:calc(var(--u)*15.09);height:calc(var(--u)*17.00);}
+#acts.swap #btn-s2{right:calc(var(--u)*19.34);bottom:calc(var(--u)*28.91);width:calc(var(--u)*15.52);height:calc(var(--u)*15.30);}
+#acts.swap #btn-s1{right:calc(var(--u)*43.04);bottom:calc(var(--u)*4.46);width:calc(var(--u)*15.09);height:calc(var(--u)*17.00);}
+
+/* ===== หน้าแรก: โลโก้กับ PLAY ชิดซ้าย ===== */
+#title-screen .stage>div:first-child{left:2%!important;top:4%!important;width:102cqh!important;height:50%!important;}
+#title-screen .stage button{left:calc(2% + 16cqh)!important;width:70cqh!important;top:58%!important;height:21%!important;}
+#title-screen .tap{left:2%;width:102cqh;top:83%;}
+/* ===== ทรานซิชันเลื่อนข้างหลายชั้น ===== */
+#wipe{display:block;overflow:hidden;}
+#wipe i{position:absolute;top:0;bottom:0;left:-25vw;width:150vw;border:0;transform:translateX(130vw) skewX(-14deg);transition:transform .34s cubic-bezier(.6,0,.3,1);box-shadow:-18px 0 30px #000a;}
+#wipe i:nth-child(1){background:#b026ff;}
+#wipe i:nth-child(2){background:#1fc8ff;transition-delay:.06s;}
+#wipe i:nth-child(3){background:repeating-linear-gradient(0deg,#140830 0 10px,#1b0c40 10px 20px);border-left:8px solid #ff3b7a;transition-delay:.12s;}
+#wipe.in i{transform:translateX(0) skewX(-14deg);}
+#wipe.out i{transform:translateX(-160vw) skewX(-14deg);}
+/* ===== คัตซีน VS ===== */
+#vs-scene{display:none;position:fixed;inset:0;z-index:400;overflow:hidden;background:#0c0522;color:#fff;}
+#vs-scene.show{display:block;animation:quake .35s .55s 2;}
+#vs-scene .side{position:absolute;top:0;bottom:0;width:60%;animation:inL .5s cubic-bezier(.2,.9,.3,1.1) both;}
+#vs-scene .side.l{left:0;background:repeating-linear-gradient(115deg,#1746d0 0 30px,#1b56ee 30px 60px);clip-path:polygon(0 0,100% 0,70% 100%,0 100%);}
+#vs-scene .side.r{right:0;background:repeating-linear-gradient(65deg,#a80f36 0 30px,#d4103c 30px 60px);clip-path:polygon(30% 0,100% 0,100% 100%,0 100%);animation-name:inR;}
+#vs-scene .side img{position:absolute;bottom:0;height:92%;width:70%;left:5%;object-fit:contain;object-position:bottom;image-rendering:pixelated;filter:drop-shadow(10px 0 0 #0008);}
+#vs-scene .side.r img{left:auto;right:5%;transform:scaleX(-1);}
+#vs-scene .side b{position:absolute;bottom:6%;left:4%;font-size:9vh;text-shadow:0 .9vh #000;}
+#vs-scene .side.r b{left:auto;right:4%;}
+#vs-scene>img{position:absolute;left:50%;top:50%;height:62vh;transform:translate(-50%,-50%);animation:slam .4s .35s cubic-bezier(.2,1.6,.4,1) both;image-rendering:pixelated;}
+@keyframes inL{from{transform:translateX(-100%)}} @keyframes inR{from{transform:translateX(100%)}}
+@keyframes slam{from{transform:translate(-50%,-50%) scale(4);opacity:0}}
+@keyframes quake{25%{transform:translate(8px,-5px)}75%{transform:translate(-8px,5px)}}
+/* ===== ROUND 1 / FIGHT ===== */
+#round{position:fixed;left:0;right:0;top:40%;z-index:30;text-align:center;font-family:'Press Start 2P',monospace!important;font-size:12vh;color:#fff;text-shadow:0 1vh #5b1a9e,0 2vh #000;pointer-events:none;opacity:0;}
+#round.go{animation:pop 1.15s forwards;}
+#round.fight{color:#ffd23f;text-shadow:0 1vh #c01840,0 2vh #000;}
+@keyframes pop{0%{opacity:0;transform:scale(2.2)}18%,65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
+/* ===== Settings ===== */
+#gear{position:fixed;top:3vh;right:2vw;z-index:350;width:15vh;height:15vh;padding:2.4vh;background:#14102e;border:3px solid #7df9ff;box-shadow:0 0 0 3px #070325,0 5px 0 3px #070325;}
+#gear svg,#gear img{width:100%;height:100%;image-rendering:pixelated;}
+#gear:active{transform:scale(.9);filter:brightness(1.5);}
+#settings{display:none;position:fixed;inset:0;z-index:360;background:#05031acc;align-items:center;justify-content:center;color:#fff;text-align:center;}
+#settings.show{display:flex;}
+#settings>div{width:min(80vw,420px);padding:14px 22px 20px;background:#14102e;border:4px solid #b45cff;box-shadow:0 0 0 4px #070325;font-size:24px;}
+#settings h2{margin:0 0 10px;}
+#settings input{width:100%;height:36px;accent-color:#35d4ff;}
+#settings button{font:inherit;color:#fff;background:#0a2f9c;border:3px solid #7df9ff;padding:6px 34px;margin-top:10px;}
+/* ===== ตัวละครหน้าหลัก ===== */
+#title-screen .stage>.hero{position:absolute;pointer-events:none;image-rendering:pixelated;}
+#title-screen .stage>.hero.saber{left:auto;right:0;bottom:0;top:auto;width:88cqh;height:88cqh;animation:heroR .7s cubic-bezier(.2,.9,.3,1.15) both;}
+.hero.saber img{animation:breathe 2.6s .7s ease-in-out infinite;transform-origin:bottom;filter:drop-shadow(0 0 2cqh #ff2f55) drop-shadow(1.5cqh 0 0 #12052acc);}
+#title-screen .stage>.hero.tyler{right:42cqh;bottom:2%;width:145cqh;height:84cqh;filter:drop-shadow(0 0 2cqh #35d4ff) drop-shadow(-1.5cqh 0 0 #12052acc);animation:heroL .7s .15s cubic-bezier(.2,.9,.3,1.15) both;}
+@keyframes heroR{from{transform:translateX(100%);opacity:0}}
+@keyframes heroL{from{transform:translateX(-60%);opacity:0}}
+@keyframes breathe{50%{transform:scale(1.025) translateY(-1%)}}
+.stage>.slash{position:absolute;right:-10%;top:45%;width:80%;height:1.2cqh;background:linear-gradient(90deg,transparent,#fff 45%,#ff5c8a 60%,transparent);transform:rotate(-24deg) scaleX(0);pointer-events:none;animation:cutline 4.2s 1.2s infinite;}
+@keyframes cutline{0%{transform:rotate(-24deg) scaleX(0);opacity:1}6%{transform:rotate(-24deg) scaleX(1);opacity:1}12%,100%{transform:rotate(-24deg) scaleX(1);opacity:0}}
+#title-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 80%;image-rendering:pixelated;}
+</style>
+</head>
+<body>
+<div id="game-wrap">
+    <!-- ===== หน้าหลัก (Title Screen) ===== -->
+    <div id="title-screen">
+        <canvas id="title-art" width="1344" height="756"></canvas><div class="sparks"></div>
+        <div class="stage">
+            
+            <div style="left:16.75%;top:19.66%;width:66.39%;height:34.01%;"><img src="logo.png" alt="RIFT FIGHTERS"></div>
+            <button class="imgbtn" style="left:34.69%;top:56.85%;width:31.10%;height:16.47%;" onclick="startTitleToSelect()"><img src="btn_play.png" alt="PLAY"></button>
+            <div class="tap">TAP PLAY TO START</div>
+            
+        </div>
+    </div>
+
+    <div id="char-screen" class="hide">
+        <div class="bg"></div><div class="sparks"></div>
+        <div class="stage">
+            <div style="left:25.42%;top:1.91%;width:49.22%;height:8.50%;"><img src="select_title.png" alt="CHARACTER SELECT"></div>
+            <div class="frame"><div class="fill"><img id="big-1" alt=""></div><img src="frame_1p.png" alt=""><div class="fname" id="name-1"></div></div>
+            <div class="frame p2"><div class="fill"><img id="big-2" alt=""></div><img src="frame_2p.png" alt=""><div class="fname" id="name-2"></div></div>
+            <div class="grid" id="grid"></div>
+            <button class="arrow" onclick="cycle(false)">◀</button>
+            <button class="arrow r" onclick="cycle(true)">▶</button>
+            <div class="vs"><img src="vs.png" alt="VS"></div>
+            <div class="mark">1P▼</div><div class="mark two">2P▼</div>
+            <canvas class="fighter" id="stand-1" width="240" height="240"></canvas>
+            <canvas class="fighter f2" id="stand-2" width="240" height="240"></canvas>
+            <button class="nbtn imgbtn" onclick="backToTitle()">&lt; BACK</button>
+            <button class="nbtn next imgbtn" id="next-btn" onclick="goToStepStage()">NEXT &gt;</button>
+        </div>
+    </div>
+
+    <!-- ===== หน้าเลือกตัวละคร & เลือกด่าน (แยกเป็น 2 สเต็ป) ===== -->
+    <div id="menu-screen" class="hide">
+        <div class="menu-box">
+            <!-- สเต็ป 2: เลือกด่าน -->
+            <div id="step-stage-select" class="menu-step hide">
+                <div class="menu-step-title">SELECT STAGE</div>
+                <div class="menu-label">เลือกสนามต่อสู้</div>
+                <div class="menu-row">
+                    <button class="select-card active" id="stage-scifi" onclick="selectStage('scifi')">
+                        <div class="card-name" style="color:#00d2ff;">SCI-FI</div>
+                        <div class="card-desc">เมืองอนาคต</div>
+                    </button>
+                    <button class="select-card saber" id="stage-apoc" onclick="selectStage('apoc')">
+                        <div class="card-name" style="color:#ff3366;">APOC</div>
+                        <div class="card-desc">สมรภูมิร้าง</div>
+                    </button>
+                </div>
+                <div class="menu-nav-row">
+                    <button class="menu-back-btn" onclick="backToStepChar()">◀ กลับ</button>
+                    <button class="menu-fight-btn" onclick="startMatch()">FIGHT! ▶</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="game-canvas"></canvas>
+
+    <!-- คัตซีนอัลติเมท -->
+    <div id="ult-cutin">
+        <div class="cutin-strip guardian" id="cutin-strip">
+            <canvas id="cutin-portrait" width="128" height="128"></canvas>
+            <div class="cutin-text">
+                <div id="cutin-name">GUARDIAN</div>
+                <div id="cutin-move">SOLAR CANNON!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- K.O. ฟอนต์พิกเซลสไตล์ Tekken -->
+    <div id="ko-overlay">
+        <div class="ko-flash"></div>
+        <div id="ko-title">K.O.</div>
+        <div id="ko-sub">GUARDIAN WINS</div>
+        <div class="ko-btn-row">
+            <button class="ko-btn" onclick="resetGame()">REMATCH</button>
+            <button class="ko-btn menu" onclick="openMenu()">MENU</button>
+        </div>
+    </div>
+
+    <div id="rotate-hint">
+        <div style="font-size:26px; margin-bottom:6px;">📱↻</div>
+        <b>กรุณาตะแคงมือถือแนวนอน</b><br>
+        <span style="color:#94a3b8; font-size:11px;">เพื่อเล่นเต็มจอและกดปุ่มจอยได้พอดีนิ้ว!</span><br>
+        <button class="px-mini active" style="margin-top:10px; font-size:11px; padding:5px 12px;" onclick="document.getElementById('rotate-hint').style.display='none'">เล่นต่อเลย</button>
+    </div>
+
+    <div id="hud2">
+        <div class="plate l"><img class="art" src="hud_p1.png" alt="">
+            <img class="face" id="p-face" style="left:3.78%;top:14.25%;width:21.04%;height:65.75%;" alt="">
+            <span class="nm" id="p-name-hud" style="left:30.20%;top:13.15%;width:23.69%;height:14.52%;">TYLER</span>
+            <div class="bar hp" style="left:27.79%;top:32.60%;width:69.16%;height:14.25%;"><div id="p-hp-fill" class="bar-fill"></div></div><div class="bar sta" style="left:27.79%;top:50.14%;width:55.98%;height:7.40%;"><div id="p-sta-fill" class="sta-fill"></div></div><div class="bar ult" style="left:49.24%;top:64.93%;width:32.29%;height:8.22%;"><div id="p-ult-fill" class="ult-fill"></div></div>
+            <span class="sta-txt" id="p-sta-txt" style="left:28.59%;top:63.29%;width:18.88%;height:10.96%;">STA 100.0</span>
+            <span class="hpn" id="p-hp-txt">200</span>
+            <div class="stacks" id="p-stacks" style="left:41.04%;top:81.64%;width:19.44%;height:14.52%;"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+        <div class="plate r"><img class="art" src="hud_p2.png" alt="">
+            <img class="face" id="e-face" style="left:75.67%;top:14.24%;width:21.00%;height:67.15%;" alt="">
+            <span class="nm" id="e-name-hud" style="left:47.33%;top:12.50%;width:22.92%;height:13.95%;">SABER</span>
+            <div class="bar hp" style="left:3.00%;top:32.85%;width:69.17%;height:13.95%;"><div id="e-hp-fill" class="bar-fill"></div></div><div class="bar sta" style="left:16.08%;top:50.29%;width:56.08%;height:7.56%;"><div id="e-sta-fill" class="sta-fill"></div></div><div class="bar ult" style="left:18.83%;top:65.12%;width:30.17%;height:7.85%;"><div id="e-ult-fill" class="ult-fill"></div></div>
+            <span class="sta-txt" id="e-sta-txt" style="left:52.33%;top:63.66%;width:19.00%;height:10.47%;">STA 100.0</span>
+            <span class="hpn" id="e-hp-txt">200</span>
+            <div class="stacks" id="e-stacks" style="left:51.50%;top:82.27%;width:19.58%;height:13.95%;"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+        <button class="top menu" onclick="openMenu()"><img src="hud_menu.png" alt="menu"></button>
+        <button class="top pause" onclick="togglePause()"><img src="hud_pause.png" alt="pause"></button>
+        <button class="top reset" onclick="resetGame()"><img src="hud_reset.png" alt="reset"></button>
+        <div id="status-toast">RIFT FIGHTERS</div>
+    </div>
+    <div id="pause-box"><h2>PAUSED</h2><button onclick="togglePause()">RESUME</button><button onclick="toggleSettings(true)">SETTINGS</button><button id="sfx-btn" onclick="toggleSfx()">SFX: ON</button></div>
+    <div id="stick"><img src="hud_stick.png" alt=""><img id="knob" src="hud_knob.png" alt=""></div>
+    <div id="acts">
+        <button class="act" id="btn-jump"><img src="hud_jump.png" alt="jump"></button>
+        <button class="act" id="btn-s1"><img src="hud_skill1.png" alt="skill1"><span class="cost-tag" id="cost-s1"></span><div class="cd-badge" id="cd-s1"></div><i id="label-s1" hidden></i></button>
+        <button class="act" id="btn-s2"><img src="hud_skill1.png" alt="skill1"><span class="cost-tag" id="cost-s2"></span><div class="cd-badge" id="cd-s2"></div><i id="label-s2" hidden></i></button>
+        <button class="act" id="btn-ult"><img src="hud_ult.png" alt="ult"><div class="cd-badge" id="cd-ult"></div><i id="label-ult" hidden></i></button>
+        <button class="act" id="btn-atk"><img src="hud_attack.png" alt="attack"><i id="atk-label" hidden></i></button>
+    </div>
+    <button id="gear" onclick="toggleSettings(true)" aria-label="settings"><svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#7df9ff" d="M6 1h4v2h2v1h1v2h2v4h-2v2h-1v1h-2v2H6v-2H4v-1H3v-2H1V6h2V4h1V3h2z"/><path fill="#14102e" d="M6 6h4v4H6z"/></svg><img src="btn_setting.png" alt="" onload="this.previousElementSibling.remove()" onerror="this.remove()"></button>
+    <div id="settings"><div>
+        <h2>SETTINGS</h2>
+        <label>MUSIC <b id="vol-txt">100%</b></label>
+        <input id="vol" type="range" min="0" max="100" step="5" oninput="setMusicVolume(+this.value)">
+        <button onclick="toggleSettings(false)">OK</button>
+    </div></div>
+    <div id="wipe"></div>
+    <div id="vs-scene">
+        <div class="side l"><img id="vs-p" alt=""><b id="vs-pn"></b></div>
+        <div class="side r"><img id="vs-e" alt=""><b id="vs-en"></b></div>
+        <img src="vs.png" alt="VS">
+    </div>
+    <div id="round"></div>
+
+</div>
+
+<!-- เพิ่มตัวละครใหม่: สร้างไฟล์ใน characters/ แล้วเพิ่ม script อีกบรรทัดตรงนี้ -->
+<script src="characters/saber.js"></script>
+<script src="characters/tyler.js"></script>
+<script>
+// ===== Web Audio API =====
+let actx = null, sfxOn = true;
+function initAudio() {
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (!actx && A) actx = new A();
+    if (actx && actx.state === 'suspended') actx.resume();
+}
+function tone(type, f1, f2, dur, vol, delay) {
+    if (!actx || !sfxOn) return;
+    const t = actx.currentTime + (delay || 0), o = actx.createOscillator(), v = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(v); v.connect(actx.destination); o.start(t); o.stop(t + dur);
+}
+function noise(dur, vol, freq) {
+    if (!actx || !sfxOn) return;
+    const n = Math.floor(actx.sampleRate * dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    const s = actx.createBufferSource(), fl = actx.createBiquadFilter(), v = actx.createGain();
+    s.buffer = buf; fl.type = 'lowpass'; fl.frequency.value = freq; v.gain.value = vol;
+    s.connect(fl); fl.connect(v); v.connect(actx.destination); s.start();
+}
+const sfx = {
+    slash: () => { noise(0.14, 0.35, 5000); tone('sawtooth', 700, 120, 0.12, 0.1); },
+    crack: () => { noise(0.55, 0.8, 700); tone('sine', 140, 30, 0.45, 0.6); noise(0.12, 0.4, 4000); },
+    dash: () => tone('triangle', 200, 700, 0.15, 0.2),
+    jump: () => tone('square', 260, 520, 0.12, 0.08),
+    hit: () => { tone('square', 180, 50, 0.1, 0.2); noise(0.06, 0.3, 2000); },
+    block: () => tone('triangle', 900, 600, 0.08, 0.2),
+    cutin: () => { tone('square', 330, 660, 0.18, 0.12); tone('square', 660, 990, 0.2, 0.1, 0.12); },
+    start: () => { [392, 523, 659, 1047].forEach((f, i) => tone('square', f, f * 1.02, 0.14, 0.12, i * 0.07)); noise(0.3, 0.2, 3000); },
+    pick: () => { tone('square', 660, 1320, 0.08, 0.12); tone('triangle', 990, 1980, 0.1, 0.1, 0.05); },
+    back: () => tone('square', 520, 180, 0.16, 0.12),
+    go: () => { tone('sawtooth', 220, 880, 0.22, 0.14); tone('square', 880, 1320, 0.18, 0.1, 0.18); },
+    ko: () => { tone('sawtooth', 400, 40, 0.9, 0.3); noise(0.6, 0.4, 900); }
+};
+function toggleSfx() {
+    sfxOn = !sfxOn;
+    document.getElementById('sfx-btn').textContent = 'SFX: ' + (sfxOn ? 'ON' : 'OFF');
+}
+
+// ===== พื้นหลัง & สไปรท์ =====
+const bgImgs = { scifi: new Image(), apoc: new Image() };
+bgImgs.scifi.src = 'bg_scifi.png'; bgImgs.apoc.src = 'bg_apoc.png';
+let currentBg = 'scifi';
+const spriteCanvases = {};
+Object.keys(CHARACTERS).forEach(id => {
+    const img = new Image();
+    img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const tc = c.getContext('2d');
+        tc.drawImage(img, 0, 0);
+        try {
+            const data = tc.getImageData(0, 0, c.width, c.height), d = data.data;
+            for (let i = 0; i < d.length; i += 4)
+                if (!CHARACTERS[id].keepWhite && d[i] > 238 && d[i+1] > 238 && d[i+2] > 238) d[i+3] = 0;
+            tc.putImageData(data, 0, 0);
+            const cw = Math.floor(c.width / 7), ch = Math.floor(c.height / 7);
+            let x0 = cw, x1 = 0, y0 = ch, y1 = 0;
+            for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+                if (d[(y * c.width + x) * 4 + 3] > 40) {
+                    x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1);
+                }
+            }
+            if (y1 > y0) c.body = { cx: (x0 + x1) / 2, bottom: y1, h: y1 - y0 };
+        } catch (err) { console.warn(err); }
+        spriteCanvases[id] = c;
+        buildRoster();
+    };
+    const files = [].concat(CHARACTERS[id].sprite);
+    let next = 0;
+    img.onerror = () => {
+        if (next < files.length) img.src = files[next++];
+        else CHARACTERS[id].noSprite = true;
+    };
+    img.onerror();
+});
+
+// ===== ระบบหน้าหลัก Title Screen & เพลงประกอบ =====
+let selectedChar = 'tyler';
+let selectedEnemy = 'saber';
+let matchId = 0;
+let selectedStage = 'scifi';
+let titleBgm = null;
+let musicVol = 1;
+try { const v = parseFloat(localStorage.getItem('musicVol')); if (v >= 0 && v <= 1) musicVol = v; } catch (err) {}
+function setMusicVolume(percent) {
+    musicVol = percent / 100;
+    if (titleBgm) titleBgm.volume = 0.45 * musicVol;
+    if (battleBgm) battleBgm.volume = 0.4 * musicVol;
+    document.getElementById('vol-txt').textContent = percent + '%';
+    try { localStorage.setItem('musicVol', musicVol); } catch (err) {}
+}
+function toggleSettings(open) {
+    sfx.pick();
+    document.getElementById('vol').value = Math.round(musicVol * 100);
+    document.getElementById('vol-txt').textContent = Math.round(musicVol * 100) + '%';
+    document.getElementById('settings').classList.toggle('show', open);
+}
+let battleBgm = null;
+
+function playBattleBgm() {
+    if (!battleBgm) {
+        battleBgm = new Audio('bgm_battle.mp3');
+        battleBgm.loop = true;
+        battleBgm.volume = 0.4 * musicVol;
+    }
+    battleBgm.currentTime = 0;
+    battleBgm.play().catch(() => {});
+}
+
+function stopBattleBgm() {
+    if (battleBgm) {
+        battleBgm.pause();
+        battleBgm.currentTime = 0;
+    }
+}
+
+
+function initTitleParticles() {
+    const box = document.getElementById('title-particles');
+    if (!box) return;
+    box.innerHTML = '';
+    for (let i = 0; i < 28; i++) {
+        const d = document.createElement('div');
+        d.className = 't-spark' + (i % 2 === 0 ? '' : ' pink');
+        d.style.left = (Math.random() * 100) + '%';
+        d.style.setProperty('--drift-x', ((Math.random() - 0.5) * 70) + 'px');
+        d.style.animationDuration = (3.8 + Math.random() * 4.5) + 's';
+        d.style.animationDelay = (Math.random() * 5) + 's';
+        box.appendChild(d);
+    }
+}
+
+function playTitleBgm() {
+    if (!titleBgm) {
+        titleBgm = new Audio('bgm_title.mp3');
+        titleBgm.loop = true;
+        titleBgm.volume = 0.45 * musicVol;
+    }
+    titleBgm.play().catch(() => {});
+}
+
+// ===== Character Select =====
+const LOCKED = { gunner: 'GUNNER', mage: 'MAGE' };
+const ROSTER = () => [...new Set(['tyler', 'gunner', 'mage', 'saber', ...Object.keys(CHARACTERS)])];
+const nameOf = id => CHARACTERS[id] ? CHARACTERS[id].name : LOCKED[id];
+
+function showScreen(name) {
+    document.getElementById('gear').style.display = name === 'fight' ? 'none' : '';
+    if (name !== 'fight') document.getElementById('round').className = '';
+    const show = (id, on) => document.getElementById(id).classList.toggle('hide', !on);
+    show('title-screen', name === 'title');
+    show('char-screen', name === 'char');
+    show('menu-screen', name === 'stage');
+    show('step-stage-select', true);
+}
+// เปลี่ยนหน้าก่อน แล้วค่อยทำเสียง: ถ้าเสียงมีปัญหา ปุ่มยังใช้ได้
+function transition(swap) {
+    const w = document.getElementById('wipe');
+    if (w.classList.contains('busy')) return;
+    if (!w.children.length) for (let i = 0; i < 3; i++) w.appendChild(document.createElement('i'));
+    void w.offsetWidth;
+    w.classList.add('busy', 'in');
+    setTimeout(() => {
+        swap();
+        w.classList.replace('in', 'out');
+        setTimeout(() => {
+            // ย้ายแผ่นกลับไปฝั่งขวาแบบไม่ให้เห็น
+            [...w.children].forEach(c => c.style.transition = 'none');
+            w.classList.remove('out', 'busy');
+            void w.offsetWidth;
+            [...w.children].forEach(c => c.style.transition = '');
+        }, 480);
+    }, 480);
+}
+let versusOn = false;
+function versus(done) {
+    if (versusOn) return;
+    versusOn = true;
+    const box = document.getElementById('vs-scene');
+    [['p', selectedChar], ['e', selectedEnemy]].forEach(([n, id]) => {
+        setPortrait(document.getElementById('vs-' + n), id);
+        document.getElementById('vs-' + n + 'n').textContent = CHARACTERS[id].name;
+    });
+    transition(() => {
+        box.classList.add('show');
+        sfx.cutin();
+        setTimeout(() => sfx.crack(), 420);
+        setTimeout(() => transition(() => {
+            box.classList.remove('show');
+            versusOn = false;
+            done();
+        }), 2200);
+    });
+}
+function showRound(text, fight) {
+    const el = document.getElementById('round');
+    el.textContent = text;
+    el.className = fight ? 'fight' : '';
+    void el.offsetWidth;
+    el.classList.add('go');
+}
+function startTitleToSelect() {
+    transition(() => showScreen('char'));
+    [buildRoster, initAudio, () => sfx.start(), playTitleBgm].forEach(step => {
+        try { step(); } catch (err) { setStatus('PLAY error: ' + err.message); console.error(err); }
+    });
+}
+function backToTitle() { sfx.back(); showScreen('title'); }
+function goToStepStage() {
+    if (!CHARACTERS[selectedChar]) return;
+    sfx.go(); transition(() => showScreen('stage'));
+}
+function backToStepChar() { sfx.back(); showScreen('char'); }
+
+// ลูกศรซ้ายเปลี่ยน 1P, ลูกศรขวาเปลี่ยน 2P (AI เลือกได้เฉพาะตัวที่เล่นได้)
+function cycle(enemy) {
+    const list = enemy ? Object.keys(CHARACTERS) : ROSTER();
+    const next = list[(list.indexOf(enemy ? selectedEnemy : selectedChar) + 1) % list.length];
+    if (enemy) selectedEnemy = next; else selectedChar = next;
+    initAudio(); sfx.pick(); buildRoster();
+}
+
+function setPortrait(img, id) {
+    if (img.id && img.dataset.id !== id && img.animate) {
+        img.animate([{ transform: 'translateX(-25%)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220);
+    }
+    img.dataset.id = id;
+    img.onerror = () => { img.onerror = null; if (id === 'tyler') img.src = 'portrait_tyler_temp.png'; };
+    img.src = `portrait_${id}.png`;
+}
+
+function drawStand(n, id) {
+    const c = document.getElementById('stand-' + n), g = c.getContext('2d');
+    g.clearRect(0, 0, 240, 240);
+    g.imageSmoothingEnabled = false;
+    const d = CHARACTERS[id], src = spriteCanvases[id];
+    if (!d || !src) return; // ตัวที่ยังไม่มีสไปรท์จะไม่มีตัวยืน
+    const [x, y, w, h] = d.frames ? d.frames[0][0] : [0, 0, src.width / 7, src.height / 7];
+    const k = Math.min(240 / w, 240 / h);
+    g.drawImage(src, x, y, w, h, (240 - w * k) / 2, 240 - h * k, w * k, h * k);
+}
+
+function buildRoster() {
+    const grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    ROSTER().forEach(id => {
+        const b = document.createElement('button');
+        const one = id === selectedChar, two = id === selectedEnemy;
+        b.className = (one ? 'p1sel ' : two ? 'p2sel ' : '') + (CHARACTERS[id] ? '' : 'locked');
+        b.innerHTML = '<img alt="">' + (one ? '<b>1P</b>' : '') + (two ? '<b class="two">2P</b>' : '') + (CHARACTERS[id] ? '' : '<small>SOON</small>');
+        setPortrait(b.querySelector('img'), id);
+        b.onclick = () => { selectedChar = id; initAudio(); sfx.pick(); buildRoster(); };
+        grid.appendChild(b);
+    });
+    [[1, selectedChar], [2, selectedEnemy]].forEach(([n, id]) => {
+        setPortrait(document.getElementById('big-' + n), id);
+        document.getElementById('name-' + n).textContent = nameOf(id);
+        drawStand(n, id);
+    });
+    document.getElementById('next-btn').disabled = !CHARACTERS[selectedChar];
+}
+
+function selectStage(stageName) {
+    selectedStage = stageName;
+    currentBg = stageName;
+    document.getElementById('stage-scifi').classList.toggle('active', stageName === 'scifi');
+    document.getElementById('stage-apoc').classList.toggle('active', stageName === 'apoc');
+}
+
+function startMatch() {
+    initAudio();
+    if (titleBgm) {
+        titleBgm.pause();
+        titleBgm.currentTime = 0;
+    }
+    playBattleBgm();
+    document.getElementById('title-screen').classList.add('hide');
+    versus(() => { showScreen('fight'); resetGame(); });
+}
+
+function openMenu() {
+    stopBattleBgm();
+    playTitleBgm();
+    buildRoster();
+    showScreen('char');
+    document.getElementById('ko-overlay').classList.remove('show');
+    gameOver = true;
+}
+
+// ===== คัตซีนอัลติเมท =====
+let cutinTimer = 0;
+function triggerUltCutIn(id, onFinish) {
+    sfx.cutin();
+    const d = CHARACTERS[id], match = matchId;
+    const ov = document.getElementById('ult-cutin');
+    const pCanvas = document.getElementById('cutin-portrait');
+    const pCtx = pCanvas.getContext('2d');
+    pCtx.clearRect(0, 0, 128, 128);
+    pCtx.imageSmoothingEnabled = false;
+    const src = spriteCanvases[id];
+    if (src && d.frames) {
+        const [sx, sy, sw, sh] = d.frames[5][0], k = 128 / Math.max(sw, sh);
+        pCtx.drawImage(src, sx, sy, sw, sh, (128 - sw * k) / 2, 128 - sh * k, sw * k, sh * k);
+    } else if (src) pCtx.drawImage(src, 0, 0, src.width / 7, src.height / 7, 0, 0, 128, 128);
+    else { pCtx.fillStyle = d.color; pCtx.fillRect(28, 28, 72, 72); }
+    document.getElementById('cutin-strip').className = 'cutin-strip ' + id;
+    document.getElementById('cutin-name').textContent = d.name;
+    const moveEl = document.getElementById('cutin-move');
+    moveEl.textContent = d.ultName; moveEl.style.color = d.ultColor;
+    ov.classList.remove('show'); void ov.offsetWidth; ov.classList.add('show');
+    cutinTimer = 50;
+    setTimeout(() => {
+        if (match !== matchId) return;
+        ov.classList.remove('show');
+        onFinish();
+    }, 820);
+}
+
+// ===== ระบบเกมหลัก =====
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+let W = window.innerWidth, H = window.innerHeight;
+let groundY = H - Math.round(H * 0.22);
+let minX = 110, maxX = W - 150;
+
+function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W; canvas.height = H;
+    ctx.imageSmoothingEnabled = false;
+    groundY = H - Math.round(H * 0.22);
+    minX = Math.max(95, Math.round(W * 0.14));
+    maxX = Math.min(W - 110, Math.round(W * 0.80));
+    if (p) p.y = Math.min(p.y, groundY);
+    if (e) e.y = Math.min(e.y, groundY);
+}
+window.addEventListener('resize', resize);
+
+let intro = 0;
+let shake = 0, hitstop = 0, frameCount = 0, gameOver = true;
+let effects = [], particles = [], popups = [];
+const keys = { left: false, right: false, guard: false };
+
+function makeFighter(isPlayer, id) {
+    const hp = CHARACTERS[id].hp;
+    return {
+        isPlayer, char: id, task: null,
+        x: isPlayer ? W * 0.28 : W * 0.68, y: groundY, vx: 0, vy: 0,
+        facing: isPlayer ? 1 : -1, hp, maxHp: hp,
+        stamina: 100, maxStamina: 100, stacks: 0, jumpCount: 0,
+        state: 'idle', stateTimer: 0, cdS1: 0, cdS2: 0, cdUlt: 0,
+        aiTimer: 65, aiAction: 'idle', flash: 0
+    };
+}
+let p = makeFighter(true, selectedChar);
+let e = makeFighter(false, selectedEnemy);
+resize();
+
+function resetGame() {
+    matchId++;
+    intro = 140;
+    showRound('ROUND 1');
+    paused = false;
+    document.getElementById('pause-box').classList.remove('show');
+    p = makeFighter(true, selectedChar);
+    e = makeFighter(false, selectedEnemy);
+    const me = CHARACTERS[p.char], foe = CHARACTERS[e.char];
+    Object.values(CHARACTERS).forEach(d => document.body.classList.remove(d.iconClass));
+    document.body.classList.add(me.iconClass);
+    effects = []; particles = []; popups = [];
+    cutinTimer = 0; hitstop = 0; shake = 0; gameOver = false;
+    document.getElementById('ko-overlay').classList.remove('show');
+    document.getElementById('ult-cutin').classList.remove('show');
+    const set = (id, text) => document.getElementById(id).textContent = text;
+    setPortrait(document.getElementById('p-face'), selectedChar);
+    setPortrait(document.getElementById('e-face'), selectedEnemy);
+    document.getElementById('acts').classList.toggle('swap', me.dashSlot === 's2');
+    const dashKey = me.dashSlot || 's1';
+    ['s1', 's2'].forEach(k => document.querySelector('#btn-' + k + ' img').src = k === dashKey ? 'hud_dash.png' : 'hud_skill1.png');
+    set('p-name-hud', me.name); set('e-name-hud', foe.name);
+    set('label-s1', me.s1.label); set('cost-s1', '-' + me.s1.cost);
+    set('label-s2', me.s2.label); set('cost-s2', '-' + me.s2.cost);
+      set('label-ult', me.ultLabel);
+    set('atk-label', me.atkLabel);
+    document.getElementById('atk-label').style.color = me.color;
+    setStatus(`FIGHT! คุณเล่น ${me.name} • สกิล 3 ครั้ง = ULT พร้อม!`);
+    const lost = [me, foe].find(d => d.noSprite);
+    if (lost) setStatus(`ไม่พบรูปของ ${lost.name}: ${[].concat(lost.sprite)[0]}`);
+    updateHUD();
+}
+
+function showKO(playerWon) {
+    sfx.ko();
+    const ov = document.getElementById('ko-overlay');
+    const sub = document.getElementById('ko-sub');
+    const d = CHARACTERS[playerWon ? p.char : e.char];
+    sub.textContent = d.name + ' WINS'; sub.style.color = d.color;
+    ov.classList.remove('show'); void ov.offsetWidth; ov.classList.add('show');
+}
+
+function setStatus(txt) {
+    document.getElementById('status-toast').textContent = txt;
+}
+
+function updateHUD() {
+    document.getElementById('p-hp-fill').style.width = (p.hp / p.maxHp * 100) + '%';
+    document.getElementById('e-hp-fill').style.width = (e.hp / e.maxHp * 100) + '%';
+    document.getElementById('p-hp-txt').textContent = Math.max(0, Math.round(p.hp));
+    document.getElementById('e-hp-txt').textContent = Math.max(0, Math.round(e.hp));
+
+    document.getElementById('p-sta-fill').style.width = (p.stamina / p.maxStamina * 100) + '%';
+    document.getElementById('e-sta-fill').style.width = (e.stamina / e.maxStamina * 100) + '%';
+    document.getElementById('p-sta-txt').textContent = 'STA ' + p.stamina.toFixed(1);
+    document.getElementById('e-sta-txt').textContent = 'STA ' + e.stamina.toFixed(1);
+
+    const pDots = document.getElementById('p-stacks').querySelectorAll('.dot');
+    for (let i = 0; i < 3; i++) pDots[i].className = i < p.stacks ? 'dot on' : 'dot';
+
+    const eDots = document.getElementById('e-stacks').querySelectorAll('.dot');
+    for (let i = 0; i < 3; i++) eDots[i].className = i < e.stacks ? 'dot on' : 'dot';
+
+    [['p', p], ['e', e]].forEach(([n, f]) => {
+        document.getElementById(n + '-ult-fill').style.width = (100 - Math.max(0, f.cdUlt) / 3.6) + '%';
+    });
+    const ultBtn = document.getElementById('btn-ult');
+    if (p.stacks >= 3 && p.cdUlt <= 0) ultBtn.classList.add('ready');
+    else ultBtn.classList.remove('ready');
+
+}
+
+function updateCooldownUI() {
+    const c1 = document.getElementById('cd-s1');
+    const c2 = document.getElementById('cd-s2');
+    const cu = document.getElementById('cd-ult');
+    if (p.cdS1 > 0) { c1.style.display = 'flex'; c1.textContent = (p.cdS1 / 60).toFixed(1); }
+    else c1.style.display = 'none';
+    if (p.cdS2 > 0) { c2.style.display = 'flex'; c2.textContent = (p.cdS2 / 60).toFixed(1); }
+    else c2.style.display = 'none';
+    if (p.cdUlt > 0) { cu.style.display = 'flex'; cu.textContent = (p.cdUlt / 60).toFixed(1); }
+    else cu.style.display = 'none';
+}
+
+function bindHold(id, onDown, onUp) {
+    const el = document.getElementById(id);
+    const start = (ev) => { ev.preventDefault(); initAudio(); el.classList.add('pressed'); onDown(); };
+    const end = (ev) => { ev.preventDefault(); el.classList.remove('pressed'); if (onUp) onUp(); };
+    el.addEventListener('touchstart', start, { passive: false });
+    el.addEventListener('touchend', end, { passive: false });
+    el.addEventListener('touchcancel', end, { passive: false });
+    el.addEventListener('mousedown', start);
+    el.addEventListener('mouseup', end);
+    el.addEventListener('mouseleave', end);
+}
+
+function doJump() {
+    if (intro > 0) return;
+    if (!gameOver && cutinTimer <= 0 && p.state !== 'dead') {
+        if (p.y >= groundY - 2) p.jumpCount = 0;
+        if (p.jumpCount < 2) {
+            p.vy = p.jumpCount === 0 ? -10.2 : -9.4;
+            p.state = 'jump';
+            p.jumpCount++;
+            sfx.jump();
+            spawnBurst(p.x, p.y, p.jumpCount === 2 ? '#38bdf8' : '#94a3b8', 7);
+        }
+    }
+}
+bindHold('btn-jump', doJump);
+(function () {
+    const stick = document.getElementById('stick'), knob = document.getElementById('knob');
+    let id = null, up = false;
+    function move(ev) {
+        if (ev.pointerId !== id) return;
+        const r = stick.getBoundingClientRect(), half = r.width / 2;
+        let x = (ev.clientX - r.left - half) / half, y = (ev.clientY - r.top - half) / half;
+        const len = Math.max(1, Math.hypot(x, y)); x /= len; y /= len;
+        keys.left = x < -0.3; keys.right = x > 0.3;
+        keys.guard = y > 0.65;
+        if (y < -0.65 && !up) doJump();
+        up = y < -0.65;
+        knob.style.transform = `translate(${x * 70}%, ${y * 70}%)`;
+    }
+    function end(ev) {
+        if (ev.pointerId !== id) return;
+        id = null; up = false; keys.left = keys.right = keys.guard = false; knob.style.transform = '';
+    }
+    stick.addEventListener('pointerdown', ev => { ev.preventDefault(); initAudio(); id = ev.pointerId; stick.setPointerCapture(id); move(ev); });
+    stick.addEventListener('pointermove', move);
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => stick.addEventListener(n, end));
+})();
+let paused = false;
+function togglePause() {
+    if (!paused && (gameOver || cutinTimer > 0)) return;
+    paused = !paused;
+    document.getElementById('pause-box').classList.toggle('show', paused);
+}
+bindHold('btn-atk', playerAttack);
+bindHold('btn-s1', playerSkill1);
+bindHold('btn-s2', playerSkill2);
+bindHold('btn-ult', playerUlt);
+
+const clampX = x => Math.max(minX, Math.min(maxX, x));
+const canAct = f => !gameOver && intro <= 0 && cutinTimer <= 0 && f.state !== 'dead';
+const faceFoe = (f, foe) => f.facing = foe.x >= f.x ? 1 : -1;
+
+function useSkill(f, foe, key) {
+    const d = CHARACTERS[f.char], s = d[key], cd = key === 's1' ? 'cdS1' : 'cdS2';
+    if (!canAct(f) || f[cd] > 0 || f.task) return;
+    if (f.stamina < s.cost) { if (f.isPlayer) setStatus(`Stamina ไม่พอ! (ต้องใช้ ${s.cost})`); return; }
+    f.stamina -= s.cost; f[cd] = s.cd;
+    faceFoe(f, foe);
+    d[key === 's1' ? 'skill1' : 'skill2'](f, foe);
+    if (f.isPlayer && !gameOver) setStatus(`${s.label}! (-${s.cost} STA) • Stack ${f.stacks}/3`);
+    updateHUD();
+}
+
+function useUlt(f, foe) {
+    if (!canAct(f) || f.task) return;
+    if (f.cdUlt > 0) { if (f.isPlayer) setStatus(`อัลติกำลังคูลดาวน์ ${(f.cdUlt / 60).toFixed(1)}s`); return; }
+    if (f.stacks < 3) { if (f.isPlayer) setStatus(`ต้องใช้สกิลอีก ${3 - f.stacks} ครั้งเพื่อปลด ULT!`); return; }
+    const d = CHARACTERS[f.char];
+    f.stacks = 0; f.cdUlt = 360;
+    updateHUD();
+    triggerUltCutIn(f.char, () => {
+        if (gameOver) return;
+        faceFoe(f, foe);
+        setStatus(`★ ${d.name} ULT: ${d.ultName} ★`);
+        d.ult(f, foe);
+    });
+}
+
+function playerAttack() {
+    if (!canAct(p) || p.stateTimer > 0) return;
+    faceFoe(p, e);
+    CHARACTERS[p.char].attack(p, e);
+    updateHUD();
+}
+function playerSkill1() { useSkill(p, e, 's1'); }
+function playerSkill2() { useSkill(p, e, 's2'); }
+function playerUlt() { useUlt(p, e); }
+
+function updateBot() {
+    if (!canAct(e) || (p.task && p.task.isUlt) || e.task) return;
+    faceFoe(e, p);
+    e.aiTimer--;
+    if (e.aiTimer <= 0 && e.stateTimer <= 0) {
+        e.aiAction = 'idle';
+        CHARACTERS[e.char].ai(e, p, Math.abs(e.x - p.x));
+    }
+    if (e.stateTimer <= 0) {
+        if (e.aiAction === 'approach') { e.vx = e.facing * 2.1; e.state = 'run'; }
+        else if (e.aiAction === 'retreat') { e.vx = -e.facing * 1.8; e.state = 'run'; }
+        else if (e.aiAction === 'guard') { e.vx *= 0.6; e.state = 'guard'; }
+        else { e.vx *= 0.75; e.state = 'idle'; }
+    }
+}
+
+function applyDamage(target, dmg, dir, isUlt) {
+    if (gameOver || target.state === 'dead') return;
+    const isGuarding = target.state === 'guard';
+    const finalDmg = isGuarding ? Math.max(1, Math.round(dmg * 0.25)) : dmg;
+    target.hp = Math.max(0, target.hp - finalDmg);
+    target.flash = 6;
+    target.vx = dir * (isGuarding ? 1.5 : (isUlt ? 3.5 : 4.2));
+    if (!isGuarding && !isUlt && target.y >= groundY - 2) target.vy = -1.8;
+    if (!isGuarding && !isUlt) { target.state = 'hurt'; target.stateTimer = 10; }
+
+    if (isGuarding) sfx.block(); else sfx.hit();
+
+    hitstop = isUlt ? 1 : 2;
+    shake = isUlt ? 10 : (isGuarding ? 4 : 12);
+    hitShake(target, isUlt ? 6 : (isGuarding ? 3 : 8));
+    popups.push({
+        x: target.x + (Math.random() - 0.5) * 14, y: target.y - 68,
+        txt: isGuarding ? `BLOCK ${finalDmg}` : `-${finalDmg}`,
+        color: isGuarding ? '#00ff88' : (isUlt ? '#ffcc00' : '#fff'),
+        life: 36
+    });
+    spawnBurst(target.x, target.y - 34, isGuarding ? '#00ff88' : '#ff3366', isUlt ? 10 : 7);
+    updateHUD();
+
+    if (target.hp <= 0) {
+        gameOver = true; p.task = e.task = null;
+        target.state = 'dead'; target.stateTimer = 99999;
+        target.vx = dir * 2.5; target.vy = -3.2;
+        hitstop = 10; shake = 18;
+        setStatus(`K.O.! ${CHARACTERS[target === e ? p.char : e.char].name} VICTORY!`);
+        spawnBurst(target.x, target.y - 30, '#ffcc00', 30);
+        setTimeout(() => showKO(target === e), 350);
+    }
+}
+
+function spawnBurst(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x, y,
+            vx: (Math.random() - 0.5) * 7,
+            vy: (Math.random() - 0.5) * 7 - 1,
+            size: Math.random() * 5 + 2,
+            color, life: 16 + Math.random() * 12
+        });
+    }
+}
+
+function update() {
+    frameCount++;
+    if (cutinTimer > 0) { cutinTimer--; return; }
+    if (hitstop > 0) { hitstop--; return; }
+    if (shake > 0) shake *= 0.84;
+
+    if (!gameOver && frameCount % 6 === 0) {
+        p.stamina = Math.min(p.maxStamina, +(p.stamina + 0.5).toFixed(1));
+        e.stamina = Math.min(e.maxStamina, +(e.stamina + 0.5).toFixed(1));
+        updateHUD();
+    }
+
+    if (p.cdS1 > 0) p.cdS1--;
+    if (p.cdS2 > 0) p.cdS2--;
+    if (p.cdUlt > 0) p.cdUlt--;
+    if (e.cdS1 > 0) e.cdS1--;
+    if (e.cdS2 > 0) e.cdS2--;
+    if (e.cdUlt > 0) e.cdUlt--;
+    updateCooldownUI();
+
+    if (!gameOver && p.state !== 'dead' && p.stateTimer <= 0) {
+        if (keys.guard) { p.state = 'guard'; p.vx *= 0.65; }
+        else if (keys.left) { p.vx = -4.0; p.facing = -1; p.state = 'run'; }
+        else if (keys.right) { p.vx = 4.0; p.facing = 1; p.state = 'run'; }
+        else { p.vx *= 0.72; p.state = p.y < groundY - 2 ? 'jump' : 'idle'; }
+    }
+
+    updateBot();
+    [p, e].forEach(f => {
+        const task = f.task;
+        if (task && !gameOver && !task.update() && f.task === task) f.task = null;
+    });
+
+    [p, e].forEach(f => {
+        if (f.state !== 'dead' && f.stateTimer > 0) f.stateTimer--;
+        if (f.flash > 0) f.flash--;
+        f.vy += 0.58; f.x += f.vx; f.y += f.vy;
+        if (f.y < 115) { f.y = 115; f.vy = 0; }
+        if (f.y >= groundY) { f.y = groundY; f.vy = 0; f.jumpCount = 0; if (f.state === 'dead') f.vx *= 0.75; }
+        f.x = Math.max(minX, Math.min(maxX, f.x));
+    });
+
+    for (let i = effects.length - 1; i >= 0; i--) {
+        if (--effects[i].life <= 0) effects.splice(i, 1);
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+        if (pt.life <= 0) particles.splice(i, 1);
+    }
+    for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 1; pop.life--;
+        if (pop.life <= 0) popups.splice(i, 1);
+    }
+}
+
+function drawGuard(f, offsetY) {
+    if (f.state !== 'guard') return;
+    ctx.strokeStyle = '#00ff88'; ctx.fillStyle = 'rgba(0,255,136,0.28)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(8, -36 + offsetY, 26, -Math.PI / 2, Math.PI / 2);
+    ctx.stroke(); ctx.fill();
+}
+
+function drawSprite(f) {
+    const d = CHARACTERS[f.char];
+    const sCanvas = spriteCanvases[f.char];
+    ctx.save();
+    ctx.translate(Math.round(f.x), Math.round(f.y));
+
+    const isDead = f.state === 'dead';
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.ellipse(0, 0, isDead ? 38 : 24, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (!isDead) {
+        ctx.strokeStyle = f.isPlayer ? '#3aa8ff' : '#ff2f55';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 0, 26, 8, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    ctx.scale(f.facing * 1.3, 1.3);
+    if (sCanvas && d.pose) {
+        const [row, col] = d.pose(f, frameCount);
+        const [sx, sy, sw, sh] = d.frames[row][col];
+        const k = d.height / d.frames[0][0][3];
+        const anchor = 60 + col * 115 - sx; // จุดกลางตัวในแต่ละคอลัมน์
+        ctx.drawImage(sCanvas, sx, sy, sw, sh, -anchor * k, -sh * k, sw * k, sh * k);
+        drawGuard(f, 0);
+        ctx.restore();
+        return;
+    }
+    if (isDead) { ctx.translate(0, -10); ctx.rotate(-Math.PI / 2); }
+
+    let row = 0, frame = 0, offsetY = 0, tilt = 0;
+    if (isDead) { row = 6; frame = 0; }
+    else if (f.state === 'idle' || f.state === 'guard') {
+        row = 0; frame = 0; offsetY = Math.sin(frameCount * 0.08) * 1.2;
+    } else if (f.state === 'run') {
+        row = 1; frame = 0;
+        offsetY = -Math.abs(Math.sin(frameCount * 0.35)) * 5;
+        tilt = 0.08 + Math.sin(frameCount * 0.35) * 0.05;
+    } else if (f.state === 'atk') { row = 2; frame = 0; offsetY = -1; }
+    else if (f.state === 's1') { row = 4; frame = 0; tilt = 0.14; }
+    else if (f.state === 's2') { row = 3; frame = 0; offsetY = -2; }
+    else if (f.state === 'ult') { row = 5; frame = 0; offsetY = -3; }
+    else if (f.state === 'hurt' || f.state === 'jump') { row = 6; frame = 0; tilt = -0.12; }
+
+    if (tilt !== 0) ctx.rotate(tilt);
+
+    if (sCanvas) {
+        const sw = sCanvas.width / 7, sh = sCanvas.height / 7;
+        const body = sCanvas.body;
+        if (body) {
+            const k = CHARACTERS.tyler.height / body.h; // สูงเท่า Tyler ทุกตัว
+            ctx.drawImage(sCanvas, frame * sw, row * sh, sw, sh, -body.cx * k, -body.bottom * k + offsetY, sw * k, sh * k);
+        } else ctx.drawImage(sCanvas, frame * sw, row * sh, sw, sh, -38, -78 + offsetY, 76, 78);
+    } else {
+        ctx.fillStyle = d.color;
+        ctx.fillRect(-12, -46 + offsetY, 24, 28);
+        ctx.fillStyle = '#fed7aa';
+        ctx.fillRect(-9, -62 + offsetY, 18, 16);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-10, -65 + offsetY, 20, 7);
+        ctx.fillStyle = d.color;
+        ctx.fillRect(6, -38 + offsetY, 20, 7);
+    }
+
+    drawGuard(f, offsetY);
+    ctx.restore();
+}
+
+function draw() {
+    ctx.save();
+    if (shake > 0.5) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+
+    const bg = bgImgs[currentBg];
+    if (bg && bg.complete && bg.naturalWidth > 0) {
+        ctx.drawImage(bg, 0, 0, W, H);
+    } else {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        if (currentBg === 'scifi') { g.addColorStop(0, '#050b1f'); g.addColorStop(1, '#0c2340'); }
+        else { g.addColorStop(0, '#240808'); g.addColorStop(1, '#4a1212'); }
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+    ctx.fillRect(0, groundY, W, H - groundY);
+
+    drawSprite(p);
+    drawSprite(e);
+
+    effects.forEach(fx => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, fx.life / fx.maxLife);
+        fx.draw(ctx);
+        ctx.restore();
+    });
+
+    particles.forEach(pt => {
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+    });
+
+    ctx.font = '22px VT323, monospace';
+    ctx.textAlign = 'center';
+    popups.forEach(pop => {
+        ctx.fillStyle = '#000';
+        ctx.fillText(pop.txt, pop.x + 2, pop.y + 2);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.txt, pop.x, pop.y);
+    });
+
+    ctx.restore();
+}
+
+// อัปเดตคงที่ 60 ครั้ง/วินาที แม้จอมือถือจะเป็น 90/120Hz
+let lastTime = 0, acc = 0;
+function loop(now) {
+    acc += Math.min(100, now - (lastTime || now));
+    lastTime = now;
+    while (acc >= 1000 / 60) { if (!paused) { if (intro > 0) { if (--intro === 70) { showRound('FIGHT!', true); sfx.go(); } } else update(); } acc -= 1000 / 60; }
+    draw();
+    requestAnimationFrame(loop);
+}
+
+buildRoster();
+resetGame();
+gameOver = true;
+requestAnimationFrame(loop);
+
+document.querySelectorAll('.sparks').forEach(box => {
+    for (let i = 0; i < 22; i++) {
+        const dot = document.createElement('i');
+        dot.style.left = Math.random() * 100 + '%';
+        dot.style.animationDuration = 5 + Math.random() * 6 + 's';
+        dot.style.animationDelay = -Math.random() * 10 + 's';
+        box.appendChild(dot);
+    }
+});
+
+// ปุ่มยุบตอนกด (ใช้ class เพราะ :active ไม่ติดเมื่อ touch ถูก preventDefault)
+document.querySelectorAll('.act').forEach(b => {
+    const off = () => b.classList.remove('tapped');
+    b.addEventListener('pointerdown', () => b.classList.add('tapped'));
+    ['pointerup', 'pointercancel', 'pointerleave', 'touchend', 'touchcancel'].forEach(n => b.addEventListener(n, off));
+    b.addEventListener('touchstart', () => b.classList.add('tapped'), { passive: true });
+});
+// จอสั่นทั้งหน้า (ฉาก + หลอดเลือดฝั่งที่โดน)
+function hitShake(target, power) {
+    const move = (el, p) => el && el.animate && el.animate(
+        [0, -1, 1, -0.7, 0.5, 0].map(k => ({ transform: `translate(${k * p}px, ${-k * p * 0.6}px)` })), 220);
+    move(document.querySelector('canvas:not(.fighter):not(#cutin-portrait)'), power);
+    const name = document.getElementById(target === p ? 'p-name-hud' : 'e-name-hud');
+    move(name && name.closest('.plate'), power);
+}
+
+
+
+// หน้าหลัก: ตัวละครโดนลมพัด + กลีบซากุระปลิว
+(function () {
+    const c = document.getElementById('title-art'), g = c.getContext('2d');
+    const bg = new Image(), hero = new Image();
+    bg.src = 'title_bg.jpg'; hero.src = 'title_hero.png';
+    const HX = 462, HY = 387;
+    // [ความสูงนับจากหัว, ระยะพลิ้ว] ผมพลิ้วมาก เสื้อกับกางเกงรองลงมา รองเท้านิ่ง
+    const sway = [[0, 6], [55, 4], [100, 1.5], [150, 3], [190, 1.5], [230, 3.5], [270, 0], [320, 0]];
+    const amount = y => {
+        for (let i = 1; i < sway.length; i++) if (y <= sway[i][0]) {
+            const [a, p] = sway[i - 1], [b, q] = sway[i];
+            return p + (q - p) * (y - a) / (b - a);
+        }
+        return 0;
+    };
+    const petals = Array.from({ length: 45 }, () => ({
+        x: Math.random() * 1344, y: Math.random() * 756, v: 1.5 + Math.random() * 3, s: 4 + Math.random() * 7, o: Math.random() * 6
+    }));
+    function frame(now) {
+        requestAnimationFrame(frame);
+        if (document.getElementById('title-screen').classList.contains('hide') || !bg.naturalWidth) return;
+        const t = now / 1000, gust = 0.75 + 0.45 * Math.sin(t * 0.8);
+        g.imageSmoothingEnabled = false;
+        g.drawImage(bg, 0, 0, 1344, 756);
+        if (hero.naturalWidth) {
+            const w = hero.naturalWidth, h = hero.naturalHeight, breath = 1 + 0.008 * Math.sin(t * 2.2);
+            for (let y = 0; y < h; y += 3) {
+                const dx = amount(y) * gust * (0.6 + Math.sin(t * 4 - y * 0.06) + 0.35 * Math.sin(t * 9 - y * 0.17));
+                const sh = Math.min(3, h - y);
+                g.drawImage(hero, 0, y, w, sh, HX + dx, HY + h - (h - y) * breath, w, sh * breath + 0.8);
+            }
+        }
+        petals.forEach(p => {
+            p.x += p.v * (0.6 + gust); p.y += 0.7 + Math.sin(t * 2 + p.o) * 0.8;
+            if (p.x > 1360 || p.y > 770) { p.x = -20; p.y = Math.random() * 650; }
+            g.save(); g.translate(p.x, p.y); g.rotate(t * 2 + p.o);
+            g.fillStyle = p.o > 3 ? '#ff5fd2' : '#ff9ae6';
+            g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+            g.restore();
+        });
+        // เส้นลม
+        g.fillStyle = 'rgba(220,200,255,0.35)';
+        for (let i = 0; i < 5; i++) {
+            const x = ((t * (260 + i * 45) + i * 397) % 1900) - 300;
+            g.fillRect(x, 260 + i * 92, 90 + i * 15, 2);
+        }
+    }
+    requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
+
+
+
